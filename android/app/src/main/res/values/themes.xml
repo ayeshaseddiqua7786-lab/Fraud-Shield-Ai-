@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FraudShieldAI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#060B16</item>
+        <item name="android:navigationBarColor">#060B16</item>
+    </style>
+</resources>
