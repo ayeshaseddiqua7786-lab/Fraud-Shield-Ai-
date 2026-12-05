@@ -4,7 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.deps import get_database, get_optional_verified_user
+from app.deps import get_database, get_optional_user
 from app.models.database import Database
 from app.schemas.analysis import ScamReportCreate, ScamReportOut
 from app.services.verified_directory import normalize_phone_number
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/reports", tags=["Scam Reports"])
 def list_reports(
     limit: int = Query(default=50, ge=1, le=200),
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> list[ScamReportOut]:
     """Return stored user-submitted scam reports."""
     return [
@@ -31,7 +31,7 @@ def list_reports(
 def create_report(
     payload: ScamReportCreate,
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> ScamReportOut:
     """Submit a new scam report (requires phone number or suspicious URL)."""
     if not (payload.phone_number or payload.suspicious_url):

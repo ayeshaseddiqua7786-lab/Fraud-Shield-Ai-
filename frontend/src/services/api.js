@@ -22,13 +22,6 @@ async function request(path, options = {}) {
 export const api = {
   register: (payload) =>
     request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
-  verifyEmail: (payload) =>
-    request('/api/auth/verify-email', { method: 'POST', body: JSON.stringify(payload) }),
-  resendVerification: (email) =>
-    request('/api/auth/resend-verification', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    }),
   login: (payload) =>
     request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (email) =>

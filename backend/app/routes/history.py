@@ -4,7 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.deps import get_database, get_optional_verified_user
+from app.deps import get_database, get_optional_user
 from app.models.database import Database
 from app.schemas.analysis import DashboardStats, ScanHistoryItem
 
@@ -16,7 +16,7 @@ def get_history(
     limit: int = Query(default=50, ge=1, le=200),
     risk_level: Optional[str] = Query(default=None),
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> list[ScanHistoryItem]:
     """Return stored scan history ordered newest-first."""
     rows = db.list_scans(
@@ -31,7 +31,7 @@ def get_history(
 def delete_scan_item(
     scan_id: str,
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> dict[str, str]:
     """Delete a single scan history entry."""
     deleted = db.delete_scan(current_user["user_id"] if current_user else "", scan_id)
@@ -43,7 +43,7 @@ def delete_scan_item(
 @router.delete("/history")
 def clear_history(
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> dict[str, int]:
     """Clear all stored scan history."""
     removed = db.clear_scans(current_user["user_id"] if current_user else "")
@@ -53,7 +53,7 @@ def clear_history(
 @router.get("/stats", response_model=DashboardStats)
 def get_stats(
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> DashboardStats:
     """Return aggregated dashboard counts strictly from stored records."""
     return DashboardStats(

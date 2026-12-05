@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 
 from app.config import Settings
-from app.deps import get_app_settings, get_database, get_engine, get_optional_verified_user
+from app.deps import get_app_settings, get_database, get_engine, get_optional_user
 from app.models.database import Database
 from app.schemas.analysis import (
     AnalysisResponse,
@@ -40,7 +40,7 @@ def analyze_message(
     payload: MessageAnalyzeRequest,
     engine: CentralAnalysisEngine = Depends(get_engine),
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Analyze SMS, WhatsApp, or pasted call transcript for scam tactics."""
     result = engine.analyze_message(
@@ -63,7 +63,7 @@ def analyze_url(
     payload: UrlAnalyzeRequest,
     engine: CentralAnalysisEngine = Depends(get_engine),
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Inspect a URL statically for phishing and brand impersonation without visiting it."""
     result = engine.analyze_url(url=payload.url, context=payload.context)
@@ -76,7 +76,7 @@ def analyze_email(
     payload: EmailAnalyzeRequest,
     engine: CentralAnalysisEngine = Depends(get_engine),
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Analyze pasted email content for phishing, fake invoices, and impersonation."""
     result = engine.analyze_email(
@@ -98,7 +98,7 @@ async def analyze_image(
     engine: CentralAnalysisEngine = Depends(get_engine),
     db: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Analyze an uploaded screenshot (PNG/JPEG/WEBP) via Gemini Vision."""
     content_type = (file.content_type or "").lower()
@@ -145,7 +145,7 @@ async def analyze_audio(
     engine: CentralAnalysisEngine = Depends(get_engine),
     db: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Analyze an uploaded audio clip and/or transcript for voice scam indicators."""
     cleaned_transcript = (transcript or "").strip() or None
@@ -197,7 +197,7 @@ async def analyze_audio(
 def analyze_phone(
     payload: PhoneAnalyzeRequest,
     db: Database = Depends(get_database),
-    current_user: Optional[dict] = Depends(get_optional_verified_user),
+    current_user: Optional[dict] = Depends(get_optional_user),
 ) -> AnalysisResponse:
     """Assess phone number identity and scam risk using verified directory & local reports."""
     result = analyze_phone_number(payload, db)

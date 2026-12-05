@@ -34,41 +34,13 @@ export default function AuthPage() {
         navigate('/dashboard');
       } else if (mode === 'register') {
         const data = await api.register(form);
-        setStep('verify');
-        setNotice(data.message);
+        saveSession(data);
+        navigate('/dashboard');
       } else {
         const data = await api.forgotPassword(form.email);
         setStep('reset');
         setNotice(data.message);
       }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const verifyEmail = async (event) => {
-    event.preventDefault();
-    setLoading(true); setError('');
-    try {
-      const data = await api.verifyEmail({ email: form.email, otp });
-      saveSession(data);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const resendVerification = async () => {
-    setLoading(true);
-    setError('');
-    setNotice('');
-    try {
-      const data = await api.resendVerification(form.email);
-      setNotice(data.message);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,19 +74,7 @@ export default function AuthPage() {
           <div><div className="font-bold">FRAUD SHIELD AI</div><div className="text-xs text-teal-400">Secure account access</div></div>
         </Link>
 
-        {step === 'verify' ? (
-          <form onSubmit={verifyEmail} className="space-y-4">
-            <h1 className="text-xl font-bold text-white">Verify your email</h1>
-            <p className="text-sm text-slate-400">Enter the 6-digit code sent to <strong className="text-slate-200">{form.email}</strong>.</p>
-            {notice && <div className="text-sm text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded-lg p-3">{notice}</div>}
-            <input aria-label="Verification code" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} className="auth-input text-center text-xl tracking-[0.5em]" placeholder="000000" required />
-            <button type="button" onClick={resendVerification} disabled={loading} className="text-sm text-teal-300 hover:text-teal-200 disabled:opacity-50">
-              {loading ? 'Please wait...' : 'Resend verification code'}
-            </button>
-            {error && <div className="text-sm text-rose-300">{error}</div>}
-            <button disabled={loading || otp.length !== 6} className="primary-button w-full">{loading ? 'Verifying...' : 'Verify & Continue'}</button>
-          </form>
-        ) : step === 'reset' ? (
+        {step === 'reset' ? (
           <form onSubmit={resetPassword} className="space-y-4">
             <h1 className="text-xl font-bold text-white">Reset password</h1>
             <p className="text-sm text-slate-400">{notice}</p>

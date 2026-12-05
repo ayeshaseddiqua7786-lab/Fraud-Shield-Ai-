@@ -36,12 +36,12 @@ def get_email_sender(settings: Settings = Depends(get_app_settings)) -> EmailSen
     return SmtpEmailSender(settings)
 
 
-def get_current_verified_user(
+def get_current_user(
     authorization: Optional[str] = Header(default=None),
     db: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> dict:
-    """Require valid bearer token belonging to an email-verified user."""
+    """Require a valid bearer token belonging to an existing user."""
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(
             status_code=401, detail="Authentication required. Please sign in to continue."
@@ -56,20 +56,16 @@ def get_current_verified_user(
     user = db.get_user_by_id(str(payload.get("sub", "")))
     if not user:
         raise HTTPException(status_code=401, detail="Account not found.")
-    if not user["email_verified"]:
-        raise HTTPException(
-            status_code=403, detail="Email verification required before accessing protected features."
-        )
     user["_token_jti"] = jti
     return user
 
 
-def get_optional_verified_user(
+def get_optional_user(
     authorization: Optional[str] = Header(default=None),
     db: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> Optional[dict]:
-    """Return a verified user when a valid bearer token is supplied.
+    """Return an existing user when a valid bearer token is supplied.
 
     This keeps public demo/scanner endpoints usable for the hackathon while
     authenticated browser sessions receive isolated user-owned persistence.
@@ -83,8 +79,6 @@ def get_optional_verified_user(
         if jti and db.is_token_revoked(jti):
             return None
         user = db.get_user_by_id(str(payload.get("sub", "")))
-        if not user or not user["email_verified"]:
-            return None
         return user
     except HTTPException:
         return None

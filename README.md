@@ -51,8 +51,8 @@ fraud-shield-ai/
 
 ## Setup & Running Locally
 
-### Authentication & Email Verification
-- Registration, login, logout, profile updates, OTP email verification, and password reset are implemented by the FastAPI backend.
+### Authentication & Password Reset
+- Registration and login work immediately without email verification. Password reset uses email OTPs through the FastAPI backend.
 - Set `AUTH_SECRET_KEY` to a strong random value in production.
 - Configure Gmail API OAuth (`GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, and `GMAIL_OAUTH_REFRESH_TOKEN`) for HTTPS-based delivery; when those are present, Gmail API takes precedence over SMTP.
 - Alternatively, set the `SMTP_*` variables to use SMTP. Without a configured sender, the app reports unconfigured email mode and will not claim that an email was delivered.

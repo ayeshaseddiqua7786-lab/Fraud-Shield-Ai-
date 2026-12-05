@@ -155,7 +155,6 @@ def issue_otp_and_send(
             recipient_email=user["email"],
             full_name=user["full_name"],
             otp=otp,
-            purpose=purpose,
         )
     except Exception as exc:
         raise HTTPException(

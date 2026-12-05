@@ -294,7 +294,7 @@ def test_history_and_real_stats(client: TestClient):
     assert stats_after["low_risk_count"] == 1
 
 
-def test_registration_and_email_verification_flow(client: TestClient):
+def test_registration_and_login_do_not_require_email_verification(client: TestClient):
     register = client.post(
         "/api/auth/register",
         json={
@@ -307,25 +307,24 @@ def test_registration_and_email_verification_flow(client: TestClient):
         },
     )
     assert register.status_code == 201
-    assert register.json()["email_verified"] is False
-    assert register.json()["verification_email_sent"] is False
-
+    registered = register.json()
+    assert registered["access_token"]
+    assert registered["user"]["email_verified"] is False
     db = app.dependency_overrides[get_database]()
     user = db.get_user_by_email("test.user@example.com")
-    latest = db.get_latest_otp(user["user_id"], "verify_email")
-    assert latest is not None
+    assert user is not None
+    assert db.get_latest_otp(user["user_id"], "verify_email") is None
 
-    db.mark_email_verified(user["user_id"])
+    me = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {registered['access_token']}"},
+    )
+    assert me.status_code == 200
+    assert me.json()["email"] == "test.user@example.com"
+
     login = client.post(
         "/api/auth/login",
         json={"email": "test.user@example.com", "password": "StrongPass123!"},
     )
     assert login.status_code == 200
-    assert login.json()["user"]["email_verified"] is True
-
-    me = client.get(
-        "/api/auth/me",
-        headers={"Authorization": f"Bearer {login.json()['access_token']}"},
-    )
-    assert me.status_code == 200
-    assert me.json()["email"] == "test.user@example.com"
+    assert login.json()["user"]["email_verified"] is False

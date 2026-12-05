@@ -202,10 +202,6 @@ class Database:
             row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return self._row_to_user(row) if row else None
 
-    def mark_email_verified(self, user_id: str) -> None:
-        with self._connect() as conn:
-            conn.execute("UPDATE users SET email_verified = 1 WHERE id = ?", (user_id,))
-
     def update_last_login(self, user_id: str) -> None:
         with self._connect() as conn:
             conn.execute("UPDATE users SET last_login = ? WHERE id = ?", (utc_now_iso(), user_id))

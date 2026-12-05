@@ -1,4 +1,4 @@
-"""Pydantic schemas for user registration, email verification, authentication, and profiles."""
+"""Pydantic schemas for user registration, authentication, and profiles."""
 
 import re
 from typing import Any, Optional
@@ -49,37 +49,6 @@ class RegisterRequest(BaseModel):
         if not value:
             raise ValueError("You must accept the Privacy Policy and Terms of Service.")
         return value
-
-
-class VerifyEmailRequest(BaseModel):
-    """Email OTP verification payload."""
-
-    email: str = Field(..., min_length=5, max_length=200)
-    otp: str = Field(..., min_length=6, max_length=6)
-
-    @field_validator("email")
-    @classmethod
-    def clean_email(cls, value: str) -> str:
-        return value.strip().lower()
-
-    @field_validator("otp")
-    @classmethod
-    def clean_otp(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned.isdigit() or len(cleaned) != 6:
-            raise ValueError("Verification OTP must be a 6-digit code.")
-        return cleaned
-
-
-class ResendVerificationRequest(BaseModel):
-    """Request to resend verification OTP."""
-
-    email: str = Field(..., min_length=5, max_length=200)
-
-    @field_validator("email")
-    @classmethod
-    def clean_email(cls, value: str) -> str:
-        return value.strip().lower()
 
 
 class LoginRequest(BaseModel):
@@ -153,21 +122,9 @@ class UserProfileOut(BaseModel):
 
 
 class AuthResponse(BaseModel):
-    """Login / verification response with signed bearer token."""
+    """Authentication response with signed bearer token."""
 
     access_token: str
     token_type: str = "bearer"
     expires_at: str
     user: UserProfileOut
-
-
-class RegisterResponse(BaseModel):
-    """Sign-up response — never exposes OTP codes."""
-
-    status: str
-    email: str
-    email_verified: bool
-    verification_email_sent: bool
-    email_provider_configured: bool
-    message: str
-    resend_cooldown_seconds: int
