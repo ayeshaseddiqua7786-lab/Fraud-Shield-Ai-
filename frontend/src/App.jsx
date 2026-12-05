@@ -26,6 +26,9 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
+        <Route element={<Layout />}>
+          <Route path="/demo" element={<DemoPage />} />
+        </Route>
         <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/phone-lookup" element={<PhoneLookupPage />} />
@@ -34,7 +37,6 @@ export default function App() {
           <Route path="/scan/email" element={<ScanEmailPage />} />
           <Route path="/scan/screenshot" element={<ScanScreenshotPage />} />
           <Route path="/scan/audio" element={<ScanAudioPage />} />
-          <Route path="/demo" element={<DemoPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/education" element={<EducationPage />} />
