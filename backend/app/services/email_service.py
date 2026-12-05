@@ -59,8 +59,11 @@ class SmtpEmailSender:
             )
         msg.set_content(body)
 
-        with smtplib.SMTP(self.settings.smtp_host.strip(), self.settings.smtp_port, timeout=10) as server:
-            if self.settings.smtp_use_tls:
+        smtp_client = smtplib.SMTP_SSL if self.settings.smtp_use_ssl else smtplib.SMTP
+        with smtp_client(
+            self.settings.smtp_host.strip(), self.settings.smtp_port, timeout=10
+        ) as server:
+            if self.settings.smtp_use_tls and not self.settings.smtp_use_ssl:
                 server.starttls()
             if self.settings.smtp_username.strip() and self.settings.smtp_password:
                 server.login(self.settings.smtp_username.strip(), self.settings.smtp_password)
