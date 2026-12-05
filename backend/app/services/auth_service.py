@@ -160,7 +160,7 @@ def issue_otp_and_send(
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Failed to deliver email via configured SMTP provider: {exc}",
+            detail=f"Failed to deliver email via configured email provider: {exc}",
         ) from exc
 
 

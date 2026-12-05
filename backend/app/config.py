@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = True
     smtp_use_ssl: bool = False
 
+    # Optional Gmail API OAuth credentials for HTTPS-based email delivery
+    gmail_oauth_client_id: str = ""
+    gmail_oauth_client_secret: str = ""
+    gmail_oauth_refresh_token: str = ""
+
     model_config = SettingsConfigDict(
         env_file=(str(BASE_DIR / ".env"), str(BASE_DIR.parent / ".env")),
         env_file_encoding="utf-8",
@@ -67,6 +72,16 @@ class Settings(BaseSettings):
             and self.smtp_from_email.strip()
             and self.smtp_username.strip()
             and self.smtp_password
+        )
+
+    @property
+    def gmail_api_configured(self) -> bool:
+        """True if Gmail API OAuth credentials and sender address are configured."""
+        return bool(
+            self.gmail_oauth_client_id.strip()
+            and self.gmail_oauth_client_secret.strip()
+            and self.gmail_oauth_refresh_token.strip()
+            and self.smtp_from_email.strip()
         )
 
     def get_signing_secret(self) -> str:

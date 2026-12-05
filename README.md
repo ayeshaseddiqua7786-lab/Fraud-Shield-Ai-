@@ -54,7 +54,8 @@ fraud-shield-ai/
 ### Authentication & Email Verification
 - Registration, login, logout, profile updates, OTP email verification, and password reset are implemented by the FastAPI backend.
 - Set `AUTH_SECRET_KEY` to a strong random value in production.
-- Set the `SMTP_*` variables to enable real verification/reset emails. Without SMTP, the app clearly reports demo/unconfigured email mode and will not claim that an email was delivered.
+- Configure Gmail API OAuth (`GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, and `GMAIL_OAUTH_REFRESH_TOKEN`) for HTTPS-based delivery; when those are present, Gmail API takes precedence over SMTP.
+- Alternatively, set the `SMTP_*` variables to use SMTP. Without a configured sender, the app reports unconfigured email mode and will not claim that an email was delivered.
 
 ### 1. Configure Environment Variables
 Copy `.env.example` to `.env` inside `fraud-shield-ai/`:

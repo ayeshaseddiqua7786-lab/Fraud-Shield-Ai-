@@ -8,7 +8,7 @@ from fastapi import Depends, Header, HTTPException
 from app.config import Settings, get_settings
 from app.models.database import Database
 from app.services.auth_service import decode_access_token
-from app.services.email_service import EmailSender, SmtpEmailSender
+from app.services.email_service import EmailSender, GmailApiEmailSender, SmtpEmailSender
 from app.services.gemini_service import CentralAnalysisEngine
 
 
@@ -30,7 +30,9 @@ def get_app_settings() -> Settings:
 
 
 def get_email_sender(settings: Settings = Depends(get_app_settings)) -> EmailSender:
-    """Return configured SMTP email sender."""
+    """Prefer Gmail API over HTTPS when OAuth credentials are configured."""
+    if settings.gmail_api_configured:
+        return GmailApiEmailSender(settings)
     return SmtpEmailSender(settings)
 
 
