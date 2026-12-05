@@ -61,7 +61,12 @@ class Settings(BaseSettings):
     @property
     def smtp_configured(self) -> bool:
         """True if SMTP email credentials are configured."""
-        return bool(self.smtp_host.strip() and self.smtp_from_email.strip())
+        return bool(
+            self.smtp_host.strip()
+            and self.smtp_from_email.strip()
+            and self.smtp_username.strip()
+            and self.smtp_password
+        )
 
     def get_signing_secret(self) -> str:
         """Return configured secret key or a runtime-generated secret."""

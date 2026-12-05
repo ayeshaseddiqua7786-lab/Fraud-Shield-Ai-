@@ -18,6 +18,24 @@ from app.models.database import Database
 from app.services.gemini_service import CentralAnalysisEngine
 
 
+def test_smtp_is_not_reported_configured_without_authentication():
+    settings = Settings(
+        smtp_host="smtp.gmail.com",
+        smtp_from_email="sender@gmail.com",
+        smtp_username="",
+        smtp_password="",
+    )
+    assert settings.smtp_configured is False
+
+    authenticated_settings = Settings(
+        smtp_host="smtp.gmail.com",
+        smtp_from_email="sender@gmail.com",
+        smtp_username="sender@gmail.com",
+        smtp_password="app-password",
+    )
+    assert authenticated_settings.smtp_configured is True
+
+
 @pytest.fixture()
 def client(tmp_path: Path):
     """Create isolated TestClient with temporary SQLite DB and no Gemini key."""
