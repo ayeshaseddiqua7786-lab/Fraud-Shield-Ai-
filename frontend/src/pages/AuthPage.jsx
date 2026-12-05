@@ -62,6 +62,20 @@ export default function AuthPage() {
     }
   };
 
+  const resendVerification = async () => {
+    setLoading(true);
+    setError('');
+    setNotice('');
+    try {
+      const data = await api.resendVerification(form.email);
+      setNotice(data.message);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const resetPassword = async (event) => {
     event.preventDefault();
     setLoading(true); setError('');
@@ -94,6 +108,9 @@ export default function AuthPage() {
             <p className="text-sm text-slate-400">Enter the 6-digit code sent to <strong className="text-slate-200">{form.email}</strong>.</p>
             {notice && <div className="text-sm text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded-lg p-3">{notice}</div>}
             <input aria-label="Verification code" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} className="auth-input text-center text-xl tracking-[0.5em]" placeholder="000000" required />
+            <button type="button" onClick={resendVerification} disabled={loading} className="text-sm text-teal-300 hover:text-teal-200 disabled:opacity-50">
+              {loading ? 'Please wait...' : 'Resend verification code'}
+            </button>
             {error && <div className="text-sm text-rose-300">{error}</div>}
             <button disabled={loading || otp.length !== 6} className="primary-button w-full">{loading ? 'Verifying...' : 'Verify & Continue'}</button>
           </form>
